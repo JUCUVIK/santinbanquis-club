@@ -1,0 +1,69 @@
+<div class="tarifas-wrap" style="max-width: 800px;">
+    <div class="tarifas-header">
+        <div class="section-tag">Tickets</div>
+        <h2>Sistema de Reservas</h2>
+        <p>Selecciona tu centro, la fecha y el tipo de pases que deseas adquirir.</p>
+    </div>
+
+    <!-- Booking Form -->
+    <div class="reg-box" style="margin-top: 2rem;">
+        <div class="reg-grid" style="grid-template-columns: 1fr;">
+
+            <div class="form-group">
+                <label>Paso 1: Centro</label>
+                <select [(ngModel)]="centro" (change)="onCentroChange()">
+                    <option value="" disabled selected>Selecciona un centro</option>
+                    <option *ngFor="let c of centros" [value]="c._id || c.id">{{ c.nombre }}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Paso 2: Fecha y Hora</label>
+                <div style="display: flex; gap: 1rem;">
+                    <input type="date" style="flex: 1;" [(ngModel)]="fecha" />
+                    <select style="flex: 1;" [(ngModel)]="hora">
+                        <option value="" disabled selected>Hora</option>
+                        <option>17:00</option>
+                        <option>18:00</option>
+                        <option>19:00</option>
+                        <option>20:00</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Paso 3: Tarifas / Pases</label>
+
+                <div *ngFor="let entrada of entradas"
+                     [ngStyle]="{'border-color': entrada.destacado ? 'var(--primary)' : 'var(--border)', 'border-width': entrada.destacado ? '2px' : '1px'}"
+                     style="background: var(--surface); padding: 1rem; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 1rem; position: relative; display: flex; justify-content: space-between; align-items: center;">
+
+                    <div *ngIf="entrada.destacado" style="position: absolute; top: -10px; left: 15px; background: var(--primary); color: white; font-size: 0.65rem; font-weight: 800; padding: 2px 10px; border-radius: 50px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        {{ entrada.etiquetaDestacado }}
+                    </div>
+
+                    <div>
+                        <div style="font-weight: bold; font-family: 'Baloo 2', cursive;">{{ entrada.tipo }}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">{{ entrada.precio }} € / hora</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <button (click)="disminuir(entrada)" style="border: none; background: #fff; width: 30px; height: 30px; border-radius: 5px; cursor: pointer;">-</button>
+                        <span style="font-weight: bold;">{{ entrada.cantidad }}</span>
+                        <button (click)="aumentar(entrada)" style="border: none; background: #fff; width: 30px; height: 30px; border-radius: 5px; cursor: pointer;">+</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div style="border-top: 2px dashed var(--border); margin: 1rem 0; padding-top: 1rem; text-align: right; margin-bottom: 0;">
+                <div style="font-size: 0.9rem; color: var(--text-muted);">Total estimado</div>
+                <div style="font-family: 'Baloo 2', cursive; font-size: 2rem; color: var(--primary); font-weight: 800; line-height: 1;">{{ total }} €</div>
+            </div>
+
+            <button class="btn-submit" style="margin-top: 0.5rem;" [disabled]="!centro || !fecha || !hora || total === 0" (click)="onContinue()">CONTINUAR A LA FIRMA</button>
+
+        </div>
+    </div>
+</div>
+
+

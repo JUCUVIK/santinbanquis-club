@@ -1,0 +1,79 @@
+<div class="tarifas-wrap">
+    <div class="tarifas-header">
+        <div class="section-tag">Mi Perfil</div>
+        <h2>Área de Clientes</h2>
+        <p>Gestiona tus reservas, datos personales y consentimientos.</p>
+    </div>
+
+    <div class="tarifa-tabs">
+        <button class="ttab" [class.active]="activeTab === 'reservas'" (click)="setTab('reservas')">Mis Reservas</button>
+        <button class="ttab" [class.active]="activeTab === 'consentimientos'" (click)="setTab('consentimientos')">Consentimientos</button>
+        <button class="ttab" [class.active]="activeTab === 'perfil'" (click)="setTab('perfil')">Mi Perfil</button>
+    </div>
+
+    @if (activeTab === 'reservas') {
+        <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+            <button class="btn-hero-primary" style="padding: 0.8rem 1.5rem; font-size: 0.9rem;" routerLink="/reserva">
+                + NUEVA RESERVA
+            </button>
+        </div>
+
+        <div class="contact-cards" style="margin-top: 1rem;">
+            @if (reservas.length === 0) {
+                <p style="text-align: center; margin-top: 2rem; color: #666;">Aún no tienes ninguna reserva.</p>
+            }
+
+            @for (reserva of reservas; track reserva.id) {
+            <div class="cc" [ngStyle]="{'border-left': reserva.estado === 'Próxima' ? '4px solid var(--primary)' : 'none', 'opacity': reserva.estado === 'Próxima' ? '1' : '0.7'}">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h4>Reserva #{{ reserva.numeroReserva }}</h4>
+                    <span class="centro-badge" [ngClass]="{'barajas-badge': reserva.estado === 'Próxima'}" [ngStyle]="{'background': reserva.estado !== 'Próxima' ? '#eee' : '', 'color': reserva.estado !== 'Próxima' ? '#888' : ''}" style="margin: 0;">
+                        {{ reserva.estado }}
+                    </span>
+                </div>
+                <p><strong>Centro:</strong> {{ reserva.centro }}</p>
+                <p><strong>Fecha:</strong> {{ reserva.fecha }}</p>
+                <p><strong>Entradas:</strong> {{ reserva.entradas }}</p>
+                @if (reserva.estado === 'Próxima') {
+                    <button class="btn-submit" style="margin-top: 1rem; padding: 0.5rem 1rem; font-size: 0.8rem;" (click)="downloadPdf(reserva.consentimientoPdfBase64, 'entradas_' + reserva.numeroReserva + '.pdf')">DESCARGAR ENTRADAS</button>
+                }
+            </div>
+            }
+        </div>
+    }
+
+    @if (activeTab === 'consentimientos') {
+        <div class="contact-cards" style="margin-top: 2rem;">
+            <div class="cc">
+                <h4>Consentimiento Informado General</h4>
+                <p style="margin-bottom: 1rem;">Es obligatorio firmar el consentimiento antes de acceder a las instalaciones.</p>
+                <p><strong>Estado:</strong> <span style="color: var(--success); font-weight: bold;">Firmado (Válido hasta Ene 2027)</span></p>
+                <button class="btn-submit" style="margin-top: 1rem; padding: 0.5rem 1rem; font-size: 0.8rem; background: var(--surface); color: var(--primary);" (click)="action('Abriendo PDF del consentimiento...')">VER DOCUMENTO</button>
+            </div>
+        </div>
+    }
+
+    @if (activeTab === 'perfil') {
+        <div class="reg-box" style="margin: 2rem auto 0; padding: 2rem;">
+            <div class="reg-grid">
+                <div class="form-group"><label>Nombre</label><input type="text" [(ngModel)]="userProfile.nombre"></div>
+                <div class="form-group"><label>Apellidos</label><input type="text" [(ngModel)]="userProfile.apellidos"></div>
+                <div class="form-group col-span"><label>Email</label><input type="email" [(ngModel)]="userProfile.email" disabled style="background: var(--surface);"></div>
+                <div class="form-group"><label>Teléfono</label><input type="tel" [(ngModel)]="userProfile.telefono"></div>
+                <div class="form-group"><label>Centro favorito</label>
+                    <select [(ngModel)]="userProfile.centroFavorito">
+                        <option value="Barajas">Saltimbanquis club Barajas</option>
+                        <option value="Boadilla">Saltimbanquis club Boadilla del Monte</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-submit" style="margin-top: 1.5rem;" (click)="saveProfile()">GUARDAR CAMBIOS</button>
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem;">
+            <a style="color: var(--secondary); font-weight: bold; cursor: pointer; font-size: 0.9rem;" (click)="logout()">Cerrar sesión</a>
+        </div>
+    }
+</div>
+
+
